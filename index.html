@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profitable Measures of Cost and Return Analysis</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 {
+            text-align: center;
+            color: #2e7d32;
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            color: #1b5e20;
+            border-bottom: 2px solid #a5d6a7;
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .input-group input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .input-group input:focus {
+            border-color: #4caf50;
+            outline: none;
+        }
+        button {
+            display: block;
+            width: 100%;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #388e3c;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            display: none; /* ဝှက်ထားပြီး တွက်ပြီးမှ ပြမည် */
+        }
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .results-table th {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .results-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Profitable Measures of Cost & Return Analysis by AEC(Agri-biz Pioneer Team)</h2>
+    
+    <div class="section-title">၁။ အခြေခံအချက်အလက်များ ထည့်သွင်းရန်</div>
+    <div class="grid-inputs">
+        <div class="input-group">
+            <label>Total Material Cost (a) - MMK/acre</label>
+            <input type="number" id="cost_a" value="0">
+        </div>
+        <div class="input-group">
+            <label>Total Hired Labor Cost (b) - MMK/acre</label>
+            <input type="number" id="cost_b" value="0">
+        </div>
+        <div class="input-group">
+            <label>Total Material Non-cash Cost (c) - MMK/acre</label>
+            <input type="number" id="cost_c" value="0">
+        </div>
+        <div class="input-group">
+            <label>Interest on Cash Cost (d) - MMK/acre</label>
+            <input type="number" id="cost_d" value="0">
+        </div>
+        <div class="input-group">
+            <label>Total Family Labor Cost (e) - MMK/acre</label>
+            <input type="number" id="cost_e" value="0">
+        </div>
+        <div class="input-group">
+            <label>Gross Benefit (GB) - MMK/acre</label>
+            <input type="number" id="gb" value="0">
+        </div>
+        <div class="input-group">
+            <label>Average Price per basket (acre)</label>
+            <input type="number" id="avg_price" value="0">
+        </div>
+        <div class="input-group">
+            <label>Average Yield per acre (basket)</label>
+            <input type="number" id="avg_yield" value="0">
+        </div>
+    </div>
+
+    <button onclick="calculateAnalysis()">တွက်ချက်မည်</button>
+
+    <table class="results-table" id="resultsTable">
+        <thead>
+            <tr>
+                <th>Analysis Measure</th>
+                <th>Unit</th>
+                <th>Formula / Formula Used</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Total Variable Cost (TVC)</td>
+                <td>MMK/acre</td>
+                <td>a + b + c + d + e</td>
+                <td id="res_tvc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Total Variable Cash Cost (TVCC)</td>
+                <td>MMK/acre</td>
+                <td>a + b + d</td>
+                <td id="res_tvcc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return Above Variable Cost</td>
+                <td>MMK/acre</td>
+                <td>GB - TVC</td>
+                <td id="res_ravc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return Above Variable Cash Cost</td>
+                <td>MMK/acre</td>
+                <td>GB - TVCC</td>
+                <td id="res_ravcc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Benefit Cost Ratio (BCR)</td>
+                <td>Index</td>
+                <td>GB / TVC</td>
+                <td id="res_bcr" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Return per Unit Cash Cost</td>
+                <td>Index</td>
+                <td>GB / TVCC</td>
+                <td id="res_rpucc" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Break-even Yield</td>
+                <td>basket/acre</td>
+                <td>TVC / Average Price per basket</td>
+                <td id="res_bey" class="highlight">0</td>
+            </tr>
+            <tr>
+                <td>Break-even Price</td>
+                <td>MMK/basket</td>
+                <td>TVC / Average Yield per ‌acre</td>
+                <td id="res_bep" class="highlight">0</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+function calculateAnalysis() {
+    // Input တန်ဖိုးများကို ရယူခြင်း
+    const a = parseFloat(document.getElementById('cost_a').value) || 0;
+    const b = parseFloat(document.getElementById('cost_b').value) || 0;
+    const c = parseFloat(document.getElementById('cost_c').value) || 0;
+    const d = parseFloat(document.getElementById('cost_d').value) || 0;
+    const e = parseFloat(document.getElementById('cost_e').value) || 0;
+    const gb = parseFloat(document.getElementById('gb').value) || 0;
+    const avg_price = parseFloat(document.getElementById('avg_price').value) || 0;
+    const avg_yield = parseFloat(document.getElementById('avg_yield').value) || 0;
+
+    // ပုံသေနည်းများအတိုင်း တွက်ချက်ခြင်း
+    const tvc = a + b + c + d + e;
+    const tvcc = a + b + d;
+    const ravc = gb - tvc;
+    const ravcc = gb - tvcc;
+    
+    // 0 နဲ့ စားမိတာမျိုး မဖြစ်အောင် ကာကွယ်ခြင်း (Validation)
+    const bcr = tvc > 0 ? (gb / tvc) : 0;
+    const rpucc = tvcc > 0 ? (gb / tvcc) : 0;
+    const bey = avg_price > 0 ? (tvc / avg_price) : 0;
+    const bep = avg_yield > 0 ? (tvc / avg_yield) : 0;
+
+    // ရလဒ်များကို ဇယားထဲသို့ ထည့်သွင်းခြင်း (.toFixed(2) သုံးပြီး ဒသမ ၂ နေရာအထိပဲ ဖြတ်ပြထားပါတယ်)
+    document.getElementById('res_tvc').innerText = tvc.toLocaleString();
+    document.getElementById('res_tvcc').innerText = tvcc.toLocaleString();
+    document.getElementById('res_ravc').innerText = ravc.toLocaleString();
+    document.getElementById('res_ravcc').innerText = ravcc.toLocaleString();
+    document.getElementById('res_bcr').innerText = bcr.toFixed(2);
+    document.getElementById('res_rpucc').innerText = rpucc.toFixed(2);
+    document.getElementById('res_bey').innerText = bey.toFixed(2).toLocaleString();
+    document.getElementById('res_bep').innerText = bep.toFixed(2).toLocaleString();
+
+    // တွက်ချက်ပြီးမှ ဇယားကို ဖော်ပြပေးရန်
+    document.getElementById('resultsTable').style.display = 'table';
+}
+</script>
+
+</body>
+</html>
